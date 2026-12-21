@@ -1,4 +1,4 @@
-import { mapWithConcurrency, type TownySource } from './source.js'
+import { mapWithConcurrency, type RemoteFileInfo, type TownySource } from './source.js'
 import {
   parseEssentialsFile,
   parseResidentFile,
@@ -34,8 +34,18 @@ export async function collectTowns(source: TownySource): Promise<TownsPayload> {
   const [townFiles, residentFiles, worldDirs, essentialsFiles] = await Promise.all([
     source.listDir(TOWNS_DIR),
     source.listDir(RESIDENTS_DIR),
-    source.listDir(TOWNBLOCKS_DIR),
-    source.listDir(ESSENTIALS_DIR),
+    source
+      .listDir(TOWNBLOCKS_DIR)
+      .catch((error: unknown) => {
+        console.warn('townblocks listing unavailable:', error instanceof Error ? error.message : error)
+        return [] as RemoteFileInfo[]
+      }),
+    source
+      .listDir(ESSENTIALS_DIR)
+      .catch((error: unknown) => {
+        console.warn('essentials listing unavailable:', error instanceof Error ? error.message : error)
+        return [] as RemoteFileInfo[]
+      }),
   ])
 
   const townNames = townFiles.filter((f) => f.isFile && f.name.endsWith('.txt'))
