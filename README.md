@@ -1,5 +1,10 @@
 # NexLand GitHub Bridge (read-only starter)
 
+Он-demand проверка статуса сервера через GitHub Actions (`check_server.py`).
+
+**PWA NexLand** — устанавливаемое приложение сервера (профиль, города, новости) —
+живёт в [`pwa/`](./pwa); запуск и деплой см. [pwa/README.md](./pwa/README.md).
+
 This is **not** a persistent ChatGPT MCP connection. It is an on-demand
 GitHub Actions check of the NexLand Minecraft server on Play2Go.
 

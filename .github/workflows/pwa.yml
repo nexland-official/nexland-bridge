@@ -1,0 +1,44 @@
+name: pwa
+
+on:
+  push:
+    paths:
+      - 'pwa/**'
+      - '.github/workflows/pwa.yml'
+  pull_request:
+    paths:
+      - 'pwa/**'
+      - '.github/workflows/pwa.yml'
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+          cache-dependency-path: pwa/package-lock.json
+      - name: Install dependencies
+        working-directory: pwa
+        run: npm ci
+      - name: Typecheck
+        working-directory: pwa
+        run: npm run typecheck
+      - name: Unit tests
+        working-directory: pwa
+        run: npm test
+      - name: Build
+        working-directory: pwa
+        run: npm run build
+      - name: Verify no secrets in client bundle
+        working-directory: pwa
+        run: |
+          if grep -rlE 'SECRET_(SFTP|PTERODACTYL)|play2go\.cloud' dist/assets/*.js dist/*.html dist/sw.js 2>/dev/null; then
+            echo '::error::Secrets leaked into the client bundle'
+            exit 1
+          fi
+          echo 'Bundle clean: no SFTP/Pterodactyl secrets'
